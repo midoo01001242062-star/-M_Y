@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12251f">
+<title>حساباتي | إدارة الأموال</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#18231f;--muted:#718078;--green:#176b4b;--green2:#e7f3ec;--red:#b64242;--red2:#faeded;--line:#e5ebe7;--gold:#b88735;--shadow:0 8px 26px rgba(20,48,36,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,input,select,textarea{touch-action:manipulation}button{ -webkit-appearance:none; appearance:none; user-select:none} .tab{touch-action:pan-x manipulation;min-height:44px} .btn{min-height:44px}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;overflow-x:hidden}
+header{background:linear-gradient(120deg,#10271f,#1d6046);color:#fff;padding:22px max(18px,calc((100% - 1100px)/2)) 26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:23px;font-weight:800}.sub{font-size:12px;color:#d1e4d9;margin-top:6px}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:#fff;color:#14543b}.darkbtn{background:#176b4b;color:#fff}.lightbtn{background:#edf3ef;color:#244b38}.dangerbtn{background:var(--red2);color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-4px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:9px}.green{color:var(--green)}.red{color:var(--red)}
+.tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin:20px 0 14px;padding:3px 1px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 16px;cursor:pointer;color:#53645b}.tab.active{background:#173e2e;color:#fff;border-color:#173e2e}
+.cols{display:grid;grid-template-columns: minmax(270px,.85fr) minmax(0,1.5fr);gap:14px}.panel h2{font-size:17px;margin:0 0 14px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #dce5df;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}.field textarea{min-height:60px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:flex;flex-direction:column;gap:8px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.item b{font-size:14px}.item small{display:block;color:var(--muted);margin-top:5px;font-size:11px}.amt{font-weight:800;white-space:nowrap}.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.section{display:none}.section.active{display:block}.notice{font-size:12px;color:#596b61;background:#f0f6f2;padding:11px;border-radius:10px;line-height:1.7;margin-top:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters select,.filters input{padding:9px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit}
+footer{text-align:center;color:#839087;font-size:11px;padding:25px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.wrap{padding:12px}.stat strong{font-size:19px}}
+@media(max-width:390px){.grid{gap:7px}.stat{padding:12px}.stat strong{font-size:17px}}
+</style>
+<script>window.addEventListener("error",function(e){try{var b=document.getElementById("runtime-error-banner");if(!b){b=document.createElement("div");b.id="runtime-error-banner";b.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#7b1f1f;color:white;padding:12px;border-radius:10px;font:14px Tahoma;direction:rtl";document.body.appendChild(b);}b.textContent="حصل خطأ تشغيل: "+(e.message||"غير معروف")+" — افتح الملف في Chrome أو Edge.";}catch(_){} });</script>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">💰 حساباتي</div><div class="sub">إدارة دخلك ومصروفاتك — الشخصي والشغل في مكان واحد</div></div><div class="actions"><button class="btn primary" id="exportBtn">نسخة احتياطية</button><button class="btn primary" id="importBtn">استيراد نسخة</button><input type="file" id="importFile" accept="application/json" hidden></div></div></header>
+<main class="wrap">
+<div class="grid">
+ <div class="stat"><small>إجمالي الأرصدة</small><strong id="allBalance">0 ج.م</strong></div>
+ <div class="stat"><small>رصيد الشخصي</small><strong id="personalBalance">0 ج.م</strong></div>
+ <div class="stat"><small>رصيد الشغل</small><strong id="workBalance">0 ج.م</strong></div>
+ <div class="stat"><small>صافي هذا الشهر</small><strong id="monthNet">0 ج.م</strong></div>
+</div>
+<div class="tabs">
+ <button type="button" class="tab active" data-tab="overview" onclick="switchTab('overview')">نظرة عامة</button>
+ <button type="button" class="tab" data-tab="add" onclick="switchTab('add')">إضافة عملية</button>
+ <button type="button" class="tab" data-tab="history" onclick="switchTab('history')">سجل العمليات</button>
+ <button type="button" class="tab" data-tab="accounts" onclick="switchTab('accounts')">الأرصدة والتحويلات</button>
+ <button type="button" class="tab" data-tab="jobs" onclick="switchTab('jobs')">العملاء والشغل</button>
+ <button type="button" class="tab" data-tab="salary" onclick="switchTab('salary')">المرتب</button>
+ <button type="button" class="tab" data-tab="savings" onclick="switchTab('savings')">التوفير</button>
+ <button type="button" class="tab" data-tab="reports" onclick="switchTab('reports')">التقارير والميزانية</button>
+</div>
+<section id="overview" class="section active">
+ <div class="cols">
+  <div class="panel"><h2>ملخص الحسابات</h2><div id="accountSummary"></div><div class="notice">الأرقام تتحدث تلقائيًا حسب العمليات المسجلة. التحويل بين الحسابين لا يُحسب دخلًا أو مصروفًا.</div></div>
+  <div class="panel"><h2>آخر العمليات</h2><div id="recentList" class="list"></div></div>
+ </div>
+</section>
+<section id="add" class="section">
+ <div class="cols">
+  <div class="panel"><h2>تسجيل عملية جديدة</h2>
+   <form id="transactionForm">
+    <div class="field"><label>نوع العملية</label><select id="kind"><option value="income">دخل</option><option value="expense">مصروف</option><option value="transfer">تحويل بين الحسابين</option></select></div>
+    <div class="field" id="accountField"><label>الحساب</label><select id="account"><option value="personal">شخصي</option><option value="work">الشغل</option></select></div>
+    <div class="field" id="fromField" style="display:none"><label>من حساب</label><select id="fromAccount"><option value="personal">شخصي</option><option value="work">الشغل</option></select></div>
+    <div class="field" id="toField" style="display:none"><label>إلى حساب</label><select id="toAccount"><option value="work">الشغل</option><option value="personal">شخصي</option></select></div>
+    <div class="field"><label>المبلغ بالجنيه المصري</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="مثال: 250" required></div>
+    <div class="field" id="categoryField"><label>التصنيف</label><select id="category"><option>راتب / دخل ثابت</option><option>جلسة تصوير</option><option>تعديل صور</option><option>عميل / مستحقات</option><option>أكل ومشروبات</option><option>مواصلات</option><option>فواتير</option><option>معدات وصيانة</option><option>مشتريات</option><option>ترفيه</option><option>أخرى</option></select></div>
+    <div class="field"><label>التاريخ</label><input id="date" type="date" required></div>
+    <div class="field"><label>ملاحظة (اختياري)</label><textarea id="note" placeholder="اكتب تفاصيل تساعدك تفتكر العملية"></textarea></div>
+    <button class="btn darkbtn" style="width:100%">حفظ العملية</button>
+   </form>
+  </div>
+  <div class="panel"><h2>قبل الحفظ</h2><p style="font-size:13px;line-height:1.9;color:var(--muted)">اختار دخل أو مصروف وحدد الحساب المناسب. لو بتحرك فلوس من الشخصي للشغل أو العكس، اختار «تحويل» — البرنامج هيخصم من حساب ويضيف للتاني بدون ما يغيّر إجمالي أموالك.</p><div class="notice">ابدأ بإدخال رصيدك الحالي لكل حساب من صفحة «الأرصدة والتحويلات» حتى تكون الأرقام دقيقة من أول يوم.</div></div>
+ </div>
+</section>
+<section id="history" class="section">
+ <div class="panel"><h2>سجل العمليات</h2><div class="filters"><button class="btn lightbtn" type="button" onclick="quickExpenseFilter('personal')">مصروفات الشخصي فقط</button><button class="btn lightbtn" type="button" onclick="quickExpenseFilter('work')">مصروفات الشغل فقط</button><button class="btn lightbtn" type="button" onclick="quickExpenseFilter('all')">كل العمليات</button><select id="filterAccount"><option value="all">كل الحسابات</option><option value="personal">الشخصي</option><option value="work">الشغل</option></select><select id="filterKind"><option value="all">كل الأنواع</option><option value="income">دخل</option><option value="expense">مصروف</option><option value="transfer">تحويل</option></select><input id="search" placeholder="ابحث في الملاحظات والتصنيفات"></div><div id="historyList" class="list"></div></div>
+</section>
+<section id="accounts" class="section">
+ <div class="cols">
+  <div class="panel"><h2>الأرصدة الافتتاحية</h2><p style="font-size:12px;color:var(--muted)">اكتب المبلغ الموجود حاليًا في كل حساب قبل بدء التسجيل. تعديل الرصيد الافتتاحي لا يحذف العمليات.</p>
+   <form id="openingForm"><div class="field"><label>رصيد الحساب الشخصي</label><input id="openingPersonal" type="number" step=".01" min="0" required></div><div class="field"><label>رصيد حساب الشغل</label><input id="openingWork" type="number" step=".01" min="0" required></div><button class="btn darkbtn" style="width:100%">حفظ الأرصدة</button></form>
+  </div>
+  <div class="panel"><h2>معلومات وحفظ البيانات</h2><div id="accountDetails"></div><div class="notice">البيانات محفوظة محليًا على هذا الجهاز والمتصفح. استخدم «نسخة احتياطية» بانتظام، وانقل الملف للجهاز الآخر ثم اختر «استيراد نسخة». المزامنة التلقائية عبر الإنترنت تحتاج إعداد خدمة سحابية آمنة في الخطوة التالية.</div><button class="btn dangerbtn" id="clearBtn" style="margin-top:12px">مسح كل البيانات</button></div>
+ </div>
+</section>
+<section id="jobs" class="section">
+ <div class="cols">
+  <div class="panel"><h2>إضافة شغل / عميل جديد</h2>
+   <form id="jobForm">
+    <div class="field"><label>اسم العميل</label><input id="jobClient" required placeholder="اسم العميل"></div>
+    <div class="field"><label>نوع الشغل</label><select id="jobType"><option>جلسة تصوير</option><option>فرح</option><option>خطوبة</option><option>تعديل صور</option><option>ألبوم صور</option><option>أخرى</option></select></div>
+    <div class="field"><label>المبلغ المتفق عليه بالجنيه</label><input id="jobTotal" type="number" min="0" step=".01" required placeholder="مثال: 3000"></div>
+    <div class="field"><label>العربون المدفوع</label><input id="jobDeposit" type="number" min="0" step=".01" value="0"></div>
+    <div class="field"><label>حالة الشغل</label><select id="jobStatus"><option>جاري</option><option>مكتمل</option><option>تم التسليم</option></select></div>
+    <div class="field"><label>ملاحظات (اختياري)</label><textarea id="jobNote" placeholder="موعد الجلسة أو تفاصيل الاتفاق"></textarea></div>
+    <button class="btn darkbtn" style="width:100%">حفظ العميل والشغل</button>
+   </form>
+   <div class="notice">العربون المسجل هنا يُضاف تلقائيًا كدخل في حساب الشغل. المبلغ المتبقي يظل مستحقًا حتى تسجل تحصيله.</div>
+  </div>
+  <div class="panel"><h2>متابعة العملاء والمستحقات</h2>
+   <div class="grid" style="margin:0 0 12px;grid-template-columns:repeat(2,1fr)">
+    <div class="stat"><small>إجمالي الاتفاقات</small><strong id="jobsTotal">0 ج.م</strong></div>
+    <div class="stat"><small>المبالغ المحصلة</small><strong id="jobsPaid" class="green">0 ج.م</strong></div>
+    <div class="stat"><small>المبالغ المتبقية</small><strong id="jobsDue" class="red">0 ج.م</strong></div>
+    <div class="stat"><small>عدد الأعمال</small><strong id="jobsCount">0</strong></div>
+   </div>
+   <div class="filters"><select id="jobFilter"><option value="all">كل الحالات</option><option>جاري</option><option>مكتمل</option><option>تم التسليم</option></select><input id="jobSearch" placeholder="ابحث باسم العميل"></div>
+   <div id="jobsList" class="list"></div>
+  </div>
+ </div>
+</section>
+<section id="salary" class="section">
+ <div class="cols">
+  <div class="panel"><h2>المرتب الشهري</h2><form id="salaryForm"><div class="field"><label>قيمة المرتب الثابت (جنيه)</label><input id="salaryAmount" type="number" min="0" step=".01" placeholder="مثال: 7000" required></div><div class="field"><label>ميعاد نزول المرتب (يوم من الشهر)</label><input id="salaryDay" type="number" min="1" max="31" value="1" required></div><button class="btn darkbtn" style="width:100%">حفظ بيانات المرتب</button></form><div class="notice">المرتب لا يدخل رصيدك تلقائيًا. عند استلامه اضغط «أكدت القبض» ليُسجل دخلًا فعليًا.</div></div>
+  <div class="panel"><h2>حالة المرتب</h2><div id="salaryStatus"></div><button class="btn darkbtn" id="claimSalaryBtn" style="width:100%;margin-top:10px">أكدت القبض — تسجيل دخل</button><button class="btn lightbtn" id="enableNotifications" style="width:100%;margin-top:8px">تفعيل تنبيهات الموبايل</button><div class="notice">التنبيه داخل البرنامج يظهر عند فتحه. إشعارات الجهاز تحتاج إذن المتصفح، وقد لا تعمل في الخلفية دون خدمة إشعارات/استضافة مناسبة.</div></div>
+ </div>
+</section>
+<section id="savings" class="section">
+ <div class="cols">
+  <div class="panel"><h2>إنشاء هدف توفير</h2><form id="goalForm"><div class="field"><label>اسم الهدف</label><input id="goalName" required placeholder="مثلاً: كاميرا جديدة"></div><div class="field"><label>المبلغ المستهدف</label><input id="goalTarget" type="number" min="1" step=".01" required></div><div class="field"><label>الحساب الذي ستوفر منه</label><select id="goalAccount"><option value="personal">الشخصي</option><option value="work">الشغل</option></select></div><button class="btn darkbtn" style="width:100%">إضافة هدف</button></form><div class="notice">إضافة مبلغ للتوفير تسجّل مصروفًا من الحساب المختار باسم «توفير» وتزيد رصيد الهدف، حتى لا يتم احتساب نفس المال مرتين.</div></div>
+  <div class="panel"><h2>أهدافي</h2><div id="goalsList" class="list"></div></div>
+ </div>
+</section>
+<section id="reports" class="section">
+ <div class="cols">
+  <div class="panel"><h2>ميزانية الشهر</h2><form id="budgetForm"><div class="field"><label>حد المصروفات الشهرية (جنيه)</label><input id="budgetAmount" type="number" min="0" step=".01" placeholder="مثلاً: 5000" required></div><button class="btn darkbtn" style="width:100%">حفظ الميزانية</button></form><div id="budgetStatus" class="notice"></div></div>
+  <div class="panel"><h2>التقرير الشهري</h2><div class="field"><label>اختار الشهر</label><input id="reportMonth" type="month"></div><div id="reportSummary" class="list"></div><div class="notice">التحويلات بين حساباتك لا تدخل ضمن الدخل أو المصروفات.</div></div>
+ </div>
+</section>
+</main>
+<footer>حساباتي — نسخة مطورة تعمل محليًا على هذا الجهاز</footer>
+<script>
+const KEY='hesabati_v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let state=load();
+function normalize(d){d.opening=d.opening||{personal:0,work:0};d.tx=Array.isArray(d.tx)?d.tx:[];d.jobs=Array.isArray(d.jobs)?d.jobs:[];d.goals=Array.isArray(d.goals)?d.goals:[];d.salary=d.salary||{amount:0,day:1,claimedMonth:''};d.budget=d.budget||{monthly:0};return d}
+function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return normalize({})}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function money(n){return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(n||0)+' ج.م'}
+function label(a){return a==='personal'?'الشخصي':'الشغل'}
+function balances(){let b={...state.opening};for(const t of state.tx){if(t.kind==='income')b[t.account]+=t.amount;else if(t.kind==='expense')b[t.account]-=t.amount;else{b[t.from]-=t.amount;b[t.to]+=t.amount}}return b}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function itemHTML(t){let type=t.kind==='income'?'دخل':t.kind==='expense'?'مصروف':'تحويل';let desc=t.kind==='transfer'?`${label(t.from)} ← ${label(t.to)}`:`${label(t.account)} · ${t.category}`;let sign=t.kind==='income'?'+':t.kind==='expense'?'−':'';let cls=t.kind==='income'?'green':t.kind==='expense'?'red':'';return `<div class="item"><div><b>${esc(type)} — ${esc(desc)}</b><small>${esc(t.date)} ${t.note?'· '+esc(t.note):''}</small></div><div class="amt ${cls}">${sign}${money(t.amount)} <button class="btn dangerbtn" style="padding:5px 8px;margin-right:5px" onclick="removeTx('${t.id}')">حذف</button></div></div>`}
+function monthNow(){return today().slice(0,7)}
+function monthTx(month){return state.tx.filter(t=>(t.date||'').startsWith(month))}
+function totalsFor(month){let income=0,expense=0;monthTx(month).forEach(t=>{if(t.kind==='income')income+=t.amount;else if(t.kind==='expense')expense+=t.amount});return {income,expense,net:income-expense}}
+function quickExpenseFilter(account){$('filterAccount').value=account;$('filterKind').value=account==='all'?'all':'expense';render()}
+window.quickExpenseFilter=quickExpenseFilter;
+function notifyUser(title,body){try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
+function renderExtras(){
+ const m=monthNow(),sal=state.salary||{amount:0,day:1,claimedMonth:''};$('salaryAmount').value=sal.amount||'';$('salaryDay').value=sal.day||1;
+ const dueDay=Math.min(Number(sal.day)||1, new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate());
+ const due=(Number(sal.amount)>0 && Number(today().slice(8,10))>=dueDay && sal.claimedMonth!==m);
+ $('salaryStatus').innerHTML=`<div class="item"><b>المرتب المحدد</b><strong>${money(sal.amount)}</strong></div><div class="item"><b>ميعاد القبض</b><strong>يوم ${dueDay} من الشهر</strong></div><div class="item"><b>الحالة</b><strong class="${sal.claimedMonth===m?'green':due?'red':''}">${sal.claimedMonth===m?'تم تسجيل القبض هذا الشهر':due?'مستحق — في انتظار تأكيدك':'لم يحن موعده بعد'}</strong></div>`;
+ $('claimSalaryBtn').disabled=!(Number(sal.amount)>0&&sal.claimedMonth!==m);$('claimSalaryBtn').style.opacity=$('claimSalaryBtn').disabled?'.55':'1';
+ $('budgetAmount').value=state.budget.monthly||'';let t=totalsFor(m),budget=Number(state.budget.monthly)||0;
+ $('budgetStatus').textContent=budget?`مصروفات الشهر: ${money(t.expense)} من ${money(budget)} (${Math.min(100,Math.round(t.expense/budget*100))}%). ${t.expense>budget?'تجاوزت الميزانية المحددة!':'متبقي '+money(Math.max(0,budget-t.expense))}`:'حدد ميزانيتك الشهرية لعرض المتابعة والتنبيه.';
+ let goals=state.goals||[];$('goalsList').innerHTML=goals.map(g=>{let pct=Math.min(100,Math.round(g.saved/g.target*100));return `<div class="item" style="align-items:flex-start"><div style="flex:1"><b>${esc(g.name)}</b><small>من حساب ${label(g.account)} · ${money(g.saved)} / ${money(g.target)} (${pct}%)</small><div style="height:8px;background:#e8eee9;border-radius:8px;margin:8px 0"><div style="height:8px;width:${pct}%;background:#176b4b;border-radius:8px"></div></div><div class="actions"><button class="btn lightbtn" style="padding:7px 9px" onclick="addGoalMoney('${g.id}')">إضافة توفير</button><button class="btn lightbtn" style="padding:7px 9px" onclick="withdrawGoalMoney('${g.id}')">استرداد مبلغ</button><button class="btn dangerbtn" style="padding:7px 9px" onclick="deleteGoal('${g.id}')">حذف</button></div></div></div>`}).join('')||'<div class="empty">لسه مفيش أهداف توفير. ابدأ بهدف صغير!</div>';
+ let rm=$('reportMonth').value||m,rt=totalsFor(rm),pIncome=0,wIncome=0,pExp=0,wExp=0;monthTx(rm).forEach(x=>{if(x.kind==='income')x.account==='personal'?pIncome+=x.amount:wIncome+=x.amount;if(x.kind==='expense')x.account==='personal'?pExp+=x.amount:wExp+=x.amount});
+ $('reportSummary').innerHTML=[['إجمالي الدخل',rt.income,'green'],['إجمالي المصروفات',rt.expense,'red'],['صافي الشهر',rt.net,rt.net>=0?'green':'red'],['دخل الشخصي',pIncome,'green'],['دخل الشغل',wIncome,'green'],['مصروفات الشخصي',pExp,'red'],['مصروفات الشغل',wExp,'red']].map(([n,v,c])=>`<div class="item"><b>${n}</b><strong class="${c}">${money(v)}</strong></div>`).join('');
+ if(due&&Notification.permission==='granted'&&localStorage.getItem('hesabati_salary_notice')!==m){notifyUser('المرتب مستحق','افتح حساباتي وأكد قبض المرتب إذا استلمته.');localStorage.setItem('hesabati_salary_notice',m)}
+ if(budget>0&&t.expense>budget&&Notification.permission==='granted'&&localStorage.getItem('hesabati_budget_notice')!==m){notifyUser('تنبيه الميزانية','مصروفات الشهر تجاوزت الميزانية المحددة.');localStorage.setItem('hesabati_budget_notice',m)}
+}
+function render(){let b=balances();$('allBalance').textContent=money(b.personal+b.work);$('personalBalance').textContent=money(b.personal);$('workBalance').textContent=money(b.work);
+let month=today().slice(0,7),inc=0,exp=0;state.tx.filter(t=>t.date.startsWith(month)).forEach(t=>{if(t.kind==='income')inc+=t.amount;if(t.kind==='expense')exp+=t.amount});$('monthNet').textContent=money(inc-exp);$('monthNet').className=inc-exp>=0?'green':'red';
+$('accountSummary').innerHTML=[['الشخصي',b.personal],['الشغل',b.work]].map(([n,v])=>`<div class="item"><b>${n}</b><strong>${money(v)}</strong></div>`).join('');
+let sorted=[...state.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);$('recentList').innerHTML=sorted.slice(0,5).map(itemHTML).join('')||'<div class="empty">لسه مفيش عمليات مسجلة</div>';
+$('historyList').innerHTML=filtered(sorted).map(itemHTML).join('')||'<div class="empty">لا توجد عمليات مطابقة</div>';
+$('openingPersonal').value=state.opening.personal;$('openingWork').value=state.opening.work;
+$('accountDetails').innerHTML=`<div class="item"><b>الشخصي</b><strong>${money(b.personal)}</strong></div><div class="item"><b>الشغل</b><strong>${money(b.work)}</strong></div><div class="item"><b>عدد العمليات</b><strong>${state.tx.length}</strong></div>`;
+let jt=0,jp=0,jd=0;state.jobs.forEach(j=>{jt+=j.total;jp+=j.paid;jd+=Math.max(0,j.total-j.paid)});
+$('jobsTotal').textContent=money(jt);$('jobsPaid').textContent=money(jp);$('jobsDue').textContent=money(jd);$('jobsCount').textContent=state.jobs.length;
+let jq=$('jobSearch').value.trim().toLowerCase(),jf=$('jobFilter').value;
+let jlist=[...state.jobs].sort((a,b)=>b.created-a.created).filter(j=>(jf==='all'||j.status===jf)&&(!jq||j.client.toLowerCase().includes(jq)));
+$('jobsList').innerHTML=jlist.map(j=>{let due=Math.max(0,j.total-j.paid);return `<div class="item" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>${esc(j.client)}</b><small>${esc(j.type)} · ${esc(j.status)} · ${esc(j.date)}</small><small>المتفق عليه: ${money(j.total)} · المدفوع: ${money(j.paid)} · المتبقي: <b class="${due?'red':'green'}">${money(due)}</b></small>${j.note?`<small>${esc(j.note)}</small>`:''}<div class="actions" style="margin-top:8px"><button class="btn lightbtn" style="padding:7px 10px" onclick="collectJob('${j.id}')">تسجيل دفعة</button><button class="btn lightbtn" style="padding:7px 10px" onclick="changeJobStatus('${j.id}')">تغيير الحالة</button><button class="btn dangerbtn" style="padding:7px 10px" onclick="deleteJob('${j.id}')">حذف</button></div></div></div>`}).join('')||'<div class="empty">لا يوجد عملاء مسجلون حتى الآن</div>';
+ renderExtras();
+}
+function filtered(arr){let a=$('filterAccount').value,k=$('filterKind').value,q=$('search').value.trim().toLowerCase();return arr.filter(t=>(k==='all'||t.kind===k)&&(a==='all'||(t.kind==='transfer'?(t.from===a||t.to===a):t.account===a))&&(!q||[t.note,t.category,t.kind].join(' ').toLowerCase().includes(q)))}
+function removeTx(id){if(!confirm('متأكد إنك عايز تحذف العملية؟'))return;let t=state.tx.find(x=>x.id===id);if(t&&t.goalId){let g=state.goals.find(x=>x.id===t.goalId);if(g){if(t.goalAction==='deposit')g.saved=Math.max(0,g.saved-t.amount);else if(t.goalAction==='withdraw')g.saved+=t.amount}}if(t&&t.id.startsWith('salary-')&&state.salary)state.salary.claimedMonth='';state.tx=state.tx.filter(x=>x.id!==id);save()}
+window.removeTx=removeTx;
+$('date').value=today();
+$('kind').addEventListener('change',()=>{let tr=$('kind').value==='transfer';$('accountField').style.display=tr?'none':'block';$('categoryField').style.display=tr?'none':'block';$('fromField').style.display=tr?'block':'none';$('toField').style.display=tr?'block':'none'});
+$('transactionForm').addEventListener('submit',e=>{e.preventDefault();let kind=$('kind').value,amount=Number($('amount').value);if(!amount||amount<=0)return alert('اكتب مبلغًا صحيحًا');let t={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),kind,amount,date:$('date').value,note:$('note').value.trim(),created:Date.now()};if(kind==='transfer'){t.from=$('fromAccount').value;t.to=$('toAccount').value;if(t.from===t.to)return alert('اختار حسابين مختلفين')}else{t.account=$('account').value;t.category=$('category').value}state.tx.push(t);save();e.target.reset();$('date').value=today();$('kind').dispatchEvent(new Event('change'));alert('تم حفظ العملية');});
+$('openingForm').addEventListener('submit',e=>{e.preventDefault();state.opening={personal:Number($('openingPersonal').value)||0,work:Number($('openingWork').value)||0};save();alert('تم حفظ الأرصدة الافتتاحية')});
+['filterAccount','filterKind','search'].forEach(id=>$(id).addEventListener('input',render));
+function switchTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));window.scrollTo({top:0,behavior:'smooth'});}
+window.switchTab=switchTab;
+document.querySelector('.tabs').addEventListener('click',e=>{const btn=e.target.closest('.tab');if(btn)switchTab(btn.dataset.tab)});
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hesabati-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.opening||!Array.isArray(d.tx))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟'))return;state=normalize(d);save();alert('تم استيراد النسخة')}catch(err){alert('ملف النسخة غير صالح')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('سيتم حذف كل الأرصدة والعمليات نهائيًا من هذا المتصفح. هل أنت متأكد؟')){state=normalize({opening:{personal:0,work:0},tx:[],jobs:[],goals:[],salary:{amount:0,day:1,claimedMonth:''},budget:{monthly:0}});save()}};
+
+$('jobForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ let total=Number($('jobTotal').value),deposit=Number($('jobDeposit').value)||0;
+ if(total<=0)return alert('اكتب مبلغ اتفاق صحيح');
+ if(deposit<0||deposit>total)return alert('العربون لازم يكون بين صفر والمبلغ المتفق عليه');
+ let id=crypto.randomUUID?crypto.randomUUID():String(Date.now());
+ let j={id,client:$('jobClient').value.trim(),type:$('jobType').value,total,paid:deposit,status:$('jobStatus').value,note:$('jobNote').value.trim(),date:today(),created:Date.now()};
+ state.jobs.push(j);
+ if(deposit>0)state.tx.push({id:'job-deposit-'+id,kind:'income',account:'work',amount:deposit,date:today(),note:'عربون — '+j.client,category:j.type,created:Date.now(),jobId:id});
+ save();e.target.reset();$('jobDeposit').value=0;alert('تم حفظ العميل والشغل'+(deposit>0?' وتسجيل العربون في حساب الشغل':''));
+});
+function collectJob(id){
+ let j=state.jobs.find(x=>x.id===id);if(!j)return;
+ let due=Math.max(0,j.total-j.paid);if(!due)return alert('تم تحصيل كامل المبلغ بالفعل');
+ let raw=prompt('المبلغ المحصل الآن (المتبقي '+due+' جنيه):',String(due));if(raw===null)return;
+ let amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>due)return alert('اكتب مبلغًا صحيحًا لا يتجاوز المتبقي');
+ j.paid+=amount;state.tx.push({id:'job-payment-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),kind:'income',account:'work',amount,date:today(),note:'دفعة من العميل — '+j.client,category:j.type,created:Date.now(),jobId:id});save();
+}
+function changeJobStatus(id){let j=state.jobs.find(x=>x.id===id);if(!j)return;let options=['جاري','مكتمل','تم التسليم'];let next=options[(options.indexOf(j.status)+1)%options.length];j.status=next;save()}
+function deleteJob(id){let j=state.jobs.find(x=>x.id===id);if(!j)return;if(!confirm('حذف سجل العميل؟ لن تُحذف الدفعات المسجلة في الحسابات حتى لا يتغير رصيدك.'))return;state.jobs=state.jobs.filter(x=>x.id!==id);save()}
+window.collectJob=collectJob;window.changeJobStatus=changeJobStatus;window.deleteJob=deleteJob;
+$('jobFilter').addEventListener('change',render);$('jobSearch').addEventListener('input',render);
+
+
+$('salaryForm').addEventListener('submit',e=>{e.preventDefault();state.salary=state.salary||{};state.salary.amount=Number($('salaryAmount').value)||0;state.salary.day=Math.max(1,Math.min(31,Number($('salaryDay').value)||1));save();alert('تم حفظ بيانات المرتب')});
+$('claimSalaryBtn').onclick=()=>{let m=monthNow(),sal=state.salary||{};if(!(sal.amount>0)||sal.claimedMonth===m)return; if(!confirm('تأكيد أنك استلمت المرتب بالفعل؟ سيتم إضافته إلى رصيدك الشخصي.'))return;state.tx.push({id:'salary-'+m,kind:'income',account:'personal',amount:Number(sal.amount),date:today(),note:'المرتب الشهري — تم تأكيد القبض',category:'راتب / دخل ثابت',created:Date.now()});state.salary.claimedMonth=m;save();alert('تم تسجيل المرتب في الحساب الشخصي')};
+$('enableNotifications').onclick=async()=>{if(!('Notification' in window))return alert('المتصفح لا يدعم إشعارات الجهاز.');try{let perm=await Notification.requestPermission();alert(perm==='granted'?'تم تفعيل إشعارات الجهاز. ستظهر التنبيهات عند فتح البرنامج.':'لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات المتصفح.')}catch(e){alert('تعذر تفعيل الإشعارات في هذا المتصفح')}};
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();let target=Number($('goalTarget').value);if(target<=0)return alert('أدخل هدفًا صحيحًا');state.goals.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:$('goalName').value.trim(),target,saved:0,account:$('goalAccount').value,created:Date.now()});save();e.target.reset();alert('تم إضافة هدف التوفير')});
+function addGoalMoney(id){let g=state.goals.find(x=>x.id===id);if(!g)return;let raw=prompt('المبلغ الذي تريد تخصيصه للتوفير:');if(raw===null)return;let amount=Number(raw),b=balances();if(!Number.isFinite(amount)||amount<=0)return alert('أدخل مبلغًا صحيحًا');if(amount>b[g.account])return alert('الرصيد غير كافٍ في الحساب المختار');g.saved+=amount;state.tx.push({id:'save-'+Date.now(),kind:'expense',account:g.account,amount,date:today(),note:'توفير لهدف: '+g.name,category:'توفير',created:Date.now(),goalId:g.id,goalAction:'deposit'});save();}
+function withdrawGoalMoney(id){let g=state.goals.find(x=>x.id===id);if(!g)return;let raw=prompt('المبلغ الذي تريد استرداده من التوفير (المتاح '+g.saved+' جنيه):');if(raw===null)return;let amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>g.saved)return alert('مبلغ غير صحيح');g.saved-=amount;state.tx.push({id:'goal-return-'+Date.now(),kind:'income',account:g.account,amount,date:today(),note:'استرداد من هدف توفير: '+g.name,category:'استرداد توفير',created:Date.now(),goalId:g.id,goalAction:'withdraw'});save();}
+function deleteGoal(id){if(!confirm('حذف هدف التوفير فقط؟ العمليات المالية المسجلة ستظل في السجل.'))return;state.goals=state.goals.filter(g=>g.id!==id);save();}
+window.addGoalMoney=addGoalMoney;window.withdrawGoalMoney=withdrawGoalMoney;window.deleteGoal=deleteGoal;
+$('budgetForm').addEventListener('submit',e=>{e.preventDefault();state.budget.monthly=Number($('budgetAmount').value)||0;save();alert('تم حفظ الميزانية الشهرية')});$('reportMonth').value=monthNow();$('reportMonth').addEventListener('change',render);
+
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
